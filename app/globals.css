@@ -1,26 +1,139 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Pizza Zone, Begumpet warm palette */
+  --color-pz-cream: #fff8ee;
+  --color-pz-card: #fffaf2;
+  --color-pz-butter: #fff0d4;
+  --color-pz-dough: #f4e2c7;
+  --color-pz-crust: #e5c69d;
+  --color-pz-tomato: #d93829;
+  --color-pz-sauce: #b82921;
+  --color-pz-tomato-soft: #fde7e3;
+  --color-pz-cheese: #f6b93b;
+  --color-pz-cheese-light: #ffe08a;
+  --color-pz-cheese-deep: #d99116;
+  --color-pz-basil: #4d8b55;
+  --color-pz-basil-soft: #e6f3e6;
+  --color-pz-blush: #f7b2bd;
+  --color-pz-blush-soft: #ffeaee;
+  --color-pz-peach: #ffefe2;
+  --color-pz-ink: #3e241b;
+  --color-pz-ink-soft: #6e473b;
+  --color-pz-muted: #926d5f;
+
+  --font-sans: var(--font-nunito), "Nunito", system-ui, sans-serif;
+  --font-display: var(--font-fredoka), "Fredoka", system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html,
+body {
+  background-color: #fff8ee;
+  color: #3e241b;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Soft dotted warm parchment backdrop inspired by cozy artisan pizzerias */
+.pz-warm-canvas {
+  background-color: #fff3df;
+  background-image:
+    radial-gradient(circle at 12% 14%, rgba(246, 185, 59, 0.22), transparent 42%),
+    radial-gradient(circle at 88% 8%, rgba(247, 178, 189, 0.28), transparent 40%),
+    radial-gradient(circle at 82% 88%, rgba(217, 56, 41, 0.08), transparent 45%),
+    radial-gradient(circle at 16% 85%, rgba(77, 139, 85, 0.08), transparent 40%),
+    radial-gradient(rgba(184, 120, 74, 0.08) 1.25px, transparent 1.25px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+}
+
+/* Softer warm comforting peach wash for the apology / recovery screen */
+.pz-apology-canvas {
+  background-color: #fff2e8;
+  background-image:
+    radial-gradient(circle at 50% 18%, rgba(247, 178, 189, 0.28), transparent 48%),
+    radial-gradient(circle at 15% 85%, rgba(246, 185, 59, 0.14), transparent 45%),
+    radial-gradient(circle at 88% 78%, rgba(244, 226, 199, 0.45), transparent 45%);
+}
+
+/* Subtle mascot edge feather so solid cream JPEG background melts into any card */
+.pz-mascot-blend {
+  mask-image: radial-gradient(circle at 50% 50%, #000 66%, transparent 99%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 66%, transparent 99%);
+}
+
+/* Soft tactile shadows */
+.pz-shadow-card {
+  box-shadow:
+    0 18px 40px -18px rgba(105, 52, 29, 0.2),
+    0 4px 14px -4px rgba(105, 52, 29, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.pz-shadow-btn {
+  box-shadow:
+    0 10px 22px -10px rgba(184, 41, 33, 0.55),
+    0 3px 0 #9f221b;
+}
+
+.pz-shadow-btn:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 4px 10px -6px rgba(184, 41, 33, 0.45),
+    0 1px 0 #9f221b;
+}
+
+.pz-shadow-option {
+  box-shadow:
+    0 4px 10px -4px rgba(105, 52, 29, 0.08),
+    0 2px 0 rgba(229, 198, 157, 0.75);
+}
+
+.pz-shadow-option-selected {
+  box-shadow:
+    0 8px 18px -8px rgba(217, 56, 41, 0.26),
+    0 2px 0 rgba(217, 56, 41, 0.25);
+}
+
+@keyframes pz-cheese-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.pz-cheese-track {
+  background: linear-gradient(90deg, #f6b93b, #ffd97d, #f6b93b, #e8a020, #f6b93b);
+  background-size: 200% 100%;
+  animation: pz-cheese-shimmer 4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pz-cheese-track {
+    animation: none;
+  }
+}
+
+/* Print layout for QR Table Tent Cards */
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+    padding: 0 !important;
+  }
+  .print-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    border: 2px dashed #e5c69d !important;
+    box-shadow: none !important;
+    background: #fffaf2 !important;
+  }
 }
