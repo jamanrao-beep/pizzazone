@@ -125,6 +125,8 @@ export function OpeningAnimation({ onComplete }: OpeningAnimationProps) {
               <img
                 src="/mascot/pizza-prep-poster.jpg"
                 alt="Freshly baked Pizza Zone pizza"
+                fetchPriority="high"
+                decoding="async"
                 className="h-full w-full object-cover"
               />
             ) : (
@@ -191,6 +193,8 @@ export function OpeningAnimation({ onComplete }: OpeningAnimationProps) {
             <img
               src="/mascot/chef-welcome.jpg"
               alt="Pizza Zone chef welcoming you"
+              fetchPriority="high"
+              decoding="async"
               className="h-full w-full object-cover pz-mascot-blend select-none"
               draggable={false}
             />

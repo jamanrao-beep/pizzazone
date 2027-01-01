@@ -835,17 +835,12 @@ export function FeedbackExperience({
         </div>
 
         {/* Tiny discreet step footer */}
-        <footer className="mt-4 flex flex-col items-center gap-0.5 text-center text-[11px] font-bold text-pz-muted">
+        <footer className="mt-4 flex items-center justify-center text-center text-[11px] font-bold text-pz-muted">
           <span>
             {stage === "questions"
               ? `Step ${stepIndex + 1} of ${TOTAL_QUESTIONS} • Takes under 1 minute`
               : restaurantName}
           </span>
-          {frontendOnly && (
-            <span className="text-[10px] font-semibold opacity-75">
-              Preview mode — no backend connected yet
-            </span>
-          )}
         </footer>
       </main>
     </div>
