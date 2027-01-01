@@ -8,40 +8,51 @@ export interface RestaurantSettings {
 }
 
 export function getRestaurantSettings(): RestaurantSettings {
-  const db = getDb();
-  const rows = db.prepare("SELECT key, value FROM restaurant_settings").all();
-  const map = new Map<string, string>();
-  for (const row of rows) {
-    if (typeof row.key === "string" && typeof row.value === "string") {
-      map.set(row.key, row.value);
-    }
-  }
-
-  const restaurantName = map.get("restaurant_name")?.trim() || "Pizza Zone, Begumpet";
-  const dbReviewUrl = map.get("google_review_url")?.trim() ?? "";
   const envReviewUrl = process.env.GOOGLE_REVIEW_URL?.trim() ?? "";
 
-  if (dbReviewUrl && isValidHttpsUrl(dbReviewUrl)) {
+  try {
+    const db = getDb();
+    const rows = db.prepare("SELECT key, value FROM restaurant_settings").all();
+    const map = new Map<string, string>();
+    for (const row of rows) {
+      if (typeof row.key === "string" && typeof row.value === "string") {
+        map.set(row.key, row.value);
+      }
+    }
+
+    const restaurantName = map.get("restaurant_name")?.trim() || "Pizza Zone, Begumpet";
+    const dbReviewUrl = map.get("google_review_url")?.trim() ?? "";
+
+    if (dbReviewUrl && isValidHttpsUrl(dbReviewUrl)) {
+      return {
+        restaurantName,
+        googleReviewUrl: dbReviewUrl,
+        googleReviewUrlSource: "database",
+      };
+    }
+
+    if (envReviewUrl && isValidHttpsUrl(envReviewUrl)) {
+      return {
+        restaurantName,
+        googleReviewUrl: envReviewUrl,
+        googleReviewUrlSource: "env",
+      };
+    }
+
     return {
       restaurantName,
-      googleReviewUrl: dbReviewUrl,
-      googleReviewUrlSource: "database",
+      googleReviewUrl: "",
+      googleReviewUrlSource: "unconfigured",
     };
-  }
-
-  if (envReviewUrl && isValidHttpsUrl(envReviewUrl)) {
+  } catch (err) {
+    console.warn("Falling back to default restaurant settings:", err instanceof Error ? err.message : err);
     return {
-      restaurantName,
-      googleReviewUrl: envReviewUrl,
-      googleReviewUrlSource: "env",
+      restaurantName: "Pizza Zone, Begumpet",
+      googleReviewUrl: envReviewUrl && isValidHttpsUrl(envReviewUrl) ? envReviewUrl : "",
+      googleReviewUrlSource:
+        envReviewUrl && isValidHttpsUrl(envReviewUrl) ? "env" : "unconfigured",
     };
   }
-
-  return {
-    restaurantName,
-    googleReviewUrl: "",
-    googleReviewUrlSource: "unconfigured",
-  };
 }
 
 export function saveRestaurantSettings(input: {

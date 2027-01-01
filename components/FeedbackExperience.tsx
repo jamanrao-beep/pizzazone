@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   AlertCircle,
@@ -51,6 +51,7 @@ interface FeedbackExperienceProps {
   googleReviewUrl: string | null;
   table: TableBadgeInfo;
   invalidQrNotice: boolean;
+  frontendOnly?: boolean;
 }
 
 function createSubmissionId(): string {
@@ -77,6 +78,7 @@ export function FeedbackExperience({
   googleReviewUrl,
   table,
   invalidQrNotice,
+  frontendOnly = false,
 }: FeedbackExperienceProps) {
   const prefersReducedMotion = Boolean(useReducedMotion());
 
@@ -86,7 +88,7 @@ export function FeedbackExperience({
   const [answers, setAnswers] = useState<Partial<RatingAnswers>>({});
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [comments, setComments] = useState("");
-  const [submissionId, setSubmissionId] = useState<string>(() => createSubmissionId());
+  const submissionIdRef = useRef<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [showCelebration, setShowCelebration] = useState(false);
@@ -189,12 +191,21 @@ export function FeedbackExperience({
     setIsSubmitting(true);
     setSubmitError(null);
 
+    if (frontendOnly) {
+      await new Promise((resolve) => window.setTimeout(resolve, 350));
+      setIsSubmitting(false);
+      return true;
+    }
+
     try {
+      if (!submissionIdRef.current) {
+        submissionIdRef.current = createSubmissionId();
+      }
       const response = await fetch("/api/feedback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          submissionId,
+          submissionId: submissionIdRef.current,
           answers: answers as RatingAnswers,
           suggestions,
           comments: comments.trim(),
@@ -297,7 +308,7 @@ export function FeedbackExperience({
     setStepIndex(0);
     setSubmitError(null);
     setShowCelebration(false);
-    setSubmissionId(createSubmissionId());
+    submissionIdRef.current = "";
     setStage("welcome");
   }
 
@@ -824,12 +835,17 @@ export function FeedbackExperience({
         </div>
 
         {/* Tiny discreet step footer */}
-        <footer className="mt-4 flex items-center justify-center text-[11px] font-bold text-pz-muted">
+        <footer className="mt-4 flex flex-col items-center gap-0.5 text-center text-[11px] font-bold text-pz-muted">
           <span>
             {stage === "questions"
               ? `Step ${stepIndex + 1} of ${TOTAL_QUESTIONS} • Takes under 1 minute`
-              : `${restaurantName} • Begumpet`}
+              : restaurantName}
           </span>
+          {frontendOnly && (
+            <span className="text-[10px] font-semibold opacity-75">
+              Preview mode — no backend connected yet
+            </span>
+          )}
         </footer>
       </main>
     </div>

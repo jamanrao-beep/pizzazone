@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { getDb, resetDbHandleForTests } from "@/lib/db";
+import { getDatabasePath } from "@/lib/env";
 import { getNotificationChannelStatuses } from "@/lib/notifications";
 import { encryptToken, decryptToken, hashPassword, verifyPassword } from "@/lib/security";
 import { getRestaurantSettings, saveRestaurantSettings } from "@/lib/settings";
@@ -147,5 +148,28 @@ describe("security, opaque QR tokens, database, and staff auth", () => {
     expect(dashboard?.status).toBe("active");
     expect(email?.status).toBe("not_configured");
     expect(email?.missingEnvVars).toContain("RESEND_API_KEY");
+  });
+
+  it("uses os.tmpdir() instead of read-only project .data when running on Vercel", () => {
+    const prevDbPath = process.env.DATABASE_PATH;
+    const prevVercel = process.env.VERCEL;
+    delete process.env.DATABASE_PATH;
+    process.env.VERCEL = "1";
+    try {
+      const resolved = getDatabasePath();
+      expect(resolved).toContain(os.tmpdir());
+      expect(resolved).toContain("pizzazone.sqlite");
+    } finally {
+      if (prevDbPath === undefined) {
+        delete process.env.DATABASE_PATH;
+      } else {
+        process.env.DATABASE_PATH = prevDbPath;
+      }
+      if (prevVercel === undefined) {
+        delete process.env.VERCEL;
+      } else {
+        process.env.VERCEL = prevVercel;
+      }
+    }
   });
 });

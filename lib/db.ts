@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
-import { getDatabasePath, getTableQrSecret } from "./env";
+import { getDatabasePath, getTableQrSecret, hasTableQrSecretConfigured } from "./env";
 import { encryptToken, generateOpaqueToken, hashPassword, sha256Hex } from "./security";
 
 declare global {
@@ -89,7 +89,7 @@ function seedDefaults(db: DatabaseSync): void {
   const tableCountRow = db.prepare("SELECT COUNT(*) as count FROM tables").get();
   const tableCount = Number(tableCountRow?.count ?? 0);
 
-  if (tableCount === 0) {
+  if (tableCount === 0 && hasTableQrSecretConfigured()) {
     const secret = getTableQrSecret();
     const now = new Date().toISOString();
     const insertTable = db.prepare(`
